@@ -34,3 +34,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Visitor support widget
+
+The Pine Techware widget is mounted in `app/layout.js` and is configured for the Pine Techware site in the live calling backend. It appears at the bottom left; the existing Zoho SalesIQ widget remains enabled.
+
+Production public settings are in `.env.production`. These `NEXT_PUBLIC_` values are included in browser JavaScript and are not private credentials. Do not put the backend site secret, database password, or service tokens there. If Vercel project environment variables use the same names, they override the committed values during the build; keep them in sync. A Git deployment must rebuild for changed `NEXT_PUBLIC_` values to reach browsers.
+
+For local development, copy `.env.local.example` to `.env.local`, fill the public site and Reverb values from `.env.production`, and use an API environment that allows the local origin. The live API currently allows the production Pine Techware domains.
+
+Quick production check: open `https://www.pinetechware.com`, verify the left support launcher and right Zoho launcher, open support, send a test chat, and confirm the visitor and conversation appear in the operations portal. The support widget uses the backend's visitor session, chat, call, and Reverb endpoints.

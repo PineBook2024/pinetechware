@@ -6,6 +6,7 @@ import LenisProvider from "./utils/LenisProvider";
 import { PopupProvider } from "@/context/PopupContext";
 import Script from "next/script";
 import SocialSidebar from "@/components/SocialSidebar/SocialSidebar";
+import { SupportWidget } from "@/components/support-widget/SupportWidget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -104,6 +105,7 @@ export default function RootLayout({ children }) {
             {children}
           </PopupProvider>
         </LenisProvider>
+        <SupportWidget />
       </body>
     </html>
   );
