@@ -172,7 +172,9 @@
 }
 .composer textarea::placeholder { color: #98a2b3; opacity: 1; }
 .composer textarea:focus { border-color: color-mix(in srgb, var(--support-theme), #fff 35%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--support-theme), transparent 88%); outline: none; }
-.composer button, .prechat button { min-width: 44px; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, color-mix(in srgb, var(--support-theme), #fff 9%), var(--support-theme)); box-shadow: 0 6px 15px color-mix(in srgb, var(--support-theme), transparent 72%); transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease; }
+.composer button, .prechat button { min-width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, color-mix(in srgb, var(--support-theme), #fff 9%), var(--support-theme)); box-shadow: 0 6px 15px color-mix(in srgb, var(--support-theme), transparent 72%); transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease; }
+.composer button { width: 44px; }
+.prechat button { width: auto; min-width: 120px; padding: 0 18px; white-space: nowrap; }
 .composer button:hover:not(:disabled) { transform: translateY(-1px); }
 .composer button:disabled, .prechat button:disabled { opacity: .42; box-shadow: none; }
 .voiceRecorder { display: flex; align-items: center; gap: 7px; min-width: 44px; }
