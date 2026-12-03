@@ -117,7 +117,7 @@ function WidgetContent() {
   if (!widgetConfig) {
     return (
       <div className={`${styles.root} ${styles.right}`}>
-        {open && <section className={styles.panel} aria-label="Customer support">
+        {open && <section className={styles.panel} aria-label="Customer support" data-lenis-prevent>
           <header className={styles.header} data-support-status="connecting">
             <div className={styles.headerIdentity}><strong>Support</strong><span>Connecting…</span></div>
           </header>

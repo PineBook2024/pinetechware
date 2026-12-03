@@ -61,7 +61,7 @@ export function WidgetPanel(props: Props) {
   const indicator = !sessionReady || !connected ? "connecting"
     : incomingCall || botHandled || assignedAgentStatus === "online" || !hasChat ? "available" : "unavailable";
   return (
-    <section className={styles.panel} aria-label="Customer support">
+    <section className={styles.panel} aria-label="Customer support" data-lenis-prevent>
       <header className={styles.header} data-support-status={indicator}>
         <div className={styles.headerIdentity}><strong>{agentName || siteName}</strong><span>{agentName ? `${siteName} · ${connectionLabel}` : botHandled && sessionReady && connected && !incomingCall ? <>Online · <em>AI assistant</em></> : connectionLabel}</span></div>
         <div className={styles.headerActions}>
