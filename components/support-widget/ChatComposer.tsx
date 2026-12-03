@@ -1,5 +1,5 @@
 import React, { FormEvent, useEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { ArrowRight, Paperclip } from "lucide-react";
 import styles from "./SupportWidget.module.css";
 import { VoiceRecorder } from "./VoiceRecorder";
 
@@ -39,9 +39,10 @@ export function ChatComposer({ disabled, sending = false, onSend, onSendVoice, o
   };
   return (
     <form className={styles.composer} onSubmit={submit}>
-      <VoiceRecorder disabled={disabled || sending} onSend={onSendVoice} />
+      <Paperclip className={styles.attachmentIcon} size={21} aria-hidden="true" />
       <textarea value={value} onChange={(event) => change(event.target.value)} onBlur={stopTyping} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} rows={1} maxLength={5000} placeholder="Type your message…" aria-label="Message" disabled={disabled} />
-      <button type="submit" aria-label="Send message" disabled={disabled || sending || !value.trim()}><Send size={19} /></button>
+      <VoiceRecorder disabled={disabled || sending} onSend={onSendVoice} />
+      <button type="submit" aria-label="Send message" disabled={disabled || sending || !value.trim()}><ArrowRight size={21} /></button>
     </form>
   );
 }

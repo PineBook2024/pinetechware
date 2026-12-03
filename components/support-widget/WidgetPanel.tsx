@@ -1,5 +1,5 @@
 import React from "react";
-import { X } from "lucide-react";
+import { Minus, X } from "lucide-react";
 import type { DisplayMessage } from "@/hooks/useWidgetChat";
 import type { SupportApi } from "@/lib/support/api";
 import type { CallQualityLevel, IncomingCall, VisitorCallPhase, WidgetConfig } from "@/lib/support/types";
@@ -63,20 +63,23 @@ export function WidgetPanel(props: Props) {
   return (
     <section className={styles.panel} aria-label="Customer support">
       <header className={styles.header} data-support-status={indicator}>
-        <div><strong>{agentName || siteName}</strong><span>{agentName ? `${siteName} · ${connectionLabel}` : connectionLabel}</span></div>
-        <button type="button" onClick={onClose} disabled={Boolean(incomingCall)} aria-label={incomingCall ? "Call must remain open" : "Minimize support chat"}><X size={20} /></button>
+        <div className={styles.headerIdentity}><strong>{agentName || siteName}</strong><span>{agentName ? `${siteName} · ${connectionLabel}` : botHandled && sessionReady && connected && !incomingCall ? <>Online · <em>AI assistant</em></> : connectionLabel}</span></div>
+        <div className={styles.headerActions}>
+          <button type="button" onClick={onClose} disabled={Boolean(incomingCall)} aria-label="Minimize support chat"><Minus size={20} /></button>
+          <button type="button" onClick={onClose} disabled={Boolean(incomingCall)} aria-label="Dismiss support panel"><X size={20} /></button>
+        </div>
       </header>
-      <div className={styles.welcome}>{config.welcome_message || "Hi! How can we help you today?"}</div>
       {incomingCall && <IncomingCallDialog call={incomingCall} busy={callBusy} phase={callPhase} error={callError} muted={callMuted} playbackBlocked={callPlaybackBlocked} quality={callQuality} speakerDevices={speakerDevices} selectedSpeakerId={selectedSpeakerId} onAccept={onAcceptCall} onReject={onRejectCall} onEnd={onEndCall} onToggleMute={onToggleCallMute} onResumeAudio={onResumeCallAudio} onSelectSpeaker={onSelectSpeaker} bindRemoteAudio={bindRemoteAudio} />}
       {config.chat_enabled && (
         <>
           {config.pre_chat_form_enabled && !hasChat && !messages.length
             ? <PreChatForm onContinue={onSend} />
-            : <><ChatMessageList messages={messages} typing={typing} onRetry={onRetryMessage} api={api} sessionUuid={sessionUuid} chatUuid={chatUuid} /><ChatComposer disabled={!sessionReady} sending={sending} onSend={onSend} onSendVoice={onSendVoice} onTyping={onTyping} /></>}
+            : <><ChatMessageList messages={messages} typing={typing} onRetry={onRetryMessage} api={api} sessionUuid={sessionUuid} chatUuid={chatUuid} welcomeMessage={config.welcome_message || "Hi, how can I help today?"} onTalkToAgent={() => onSend("agent")} sessionReady={sessionReady} /><ChatComposer disabled={!sessionReady} sending={sending} onSend={onSend} onSendVoice={onSendVoice} onTyping={onTyping} /></>}
         </>
       )}
       {!config.chat_enabled && config.call_enabled && <div className={styles.empty}>Chat is unavailable. Support may contact you here when needed.</div>}
       {error && <div className={styles.error} role="status">{error}</div>}
+      <footer className={styles.footer}>Powered by Pine AI</footer>
     </section>
   );
 }

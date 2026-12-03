@@ -120,12 +120,15 @@ function WidgetContent() {
       <div className={`${styles.root} ${styles.right}`}>
         {open && <section className={styles.panel} aria-label="Customer support">
           <header className={styles.header} data-support-status="connecting">
-            <div><strong>Support</strong><span>Connecting…</span></div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Minimize support chat"><X size={20} /></button>
+            <div className={styles.headerIdentity}><strong>Support</strong><span>Connecting…</span></div>
+            <div className={styles.headerActions}>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Dismiss support panel"><X size={20} /></button>
+            </div>
           </header>
           <div className={styles.empty} role="status">
             {configError ? <><span>{configError}</span><button type="button" onClick={retryStartup}>Retry connection</button></> : "Connecting to support…"}
           </div>
+          <footer className={styles.footer}>Powered by Pine AI</footer>
         </section>}
         <WidgetLauncher open={open} unread={unread} busy={false} onClick={handleLauncherClick} />
       </div>

@@ -93,8 +93,8 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--support-theme), #0f172a 18%), var(--support-theme));
 }
 .header::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 85% -20%, rgb(255 255 255 / 20%), transparent 44%); }
-.header > div { position: relative; z-index: 1; min-width: 0; padding-left: 53px; gap: 3px; }
-.header > div::before {
+.headerIdentity { position: relative; z-index: 1; min-width: 0; padding-left: 53px; gap: 3px; }
+.headerIdentity::before {
   content: "PB";
   position: absolute;
   left: 0;
@@ -328,8 +328,8 @@
   .root.left { right: auto; left: 12px; }
   .panel { width: min(380px, calc(100vw - 24px)); height: min(540px, calc(100dvh - 98px)); min-height: min(420px, calc(100dvh - 98px)); border-radius: 20px; }
   .header { min-height: 72px; padding: 13px 14px; }
-  .header > div { padding-left: 49px; }
-  .header > div::before { width: 38px; height: 38px; border-radius: 12px; }
+  .headerIdentity { padding-left: 49px; }
+  .headerIdentity::before { width: 38px; height: 38px; border-radius: 12px; }
   .launcher { width: 54px; height: 54px; border-radius: 17px; }
   .callOverlay { padding: 12px; }
   .ringingCall { max-width: 352px; padding: 28px 18px 26px; border-radius: 24px; }
@@ -349,3 +349,136 @@
 /* Availability and transport state are distinct from a connected visitor. */
 .header[data-support-status="unavailable"] span::before { background: #cbd5e1; box-shadow: 0 0 0 3px rgb(203 213 225 / 17%); }
 .header[data-support-status="connecting"] span::before { background: #fcd34d; box-shadow: 0 0 0 3px rgb(252 211 77 / 17%); }
+
+/* Shared Pine visitor widget design. Keep the existing chat, voice, and call controls. */
+.root { gap: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.root:has(.panel) { bottom: max(4px, env(safe-area-inset-bottom)); }
+.root:has(.panel) .launcher { display: none; }
+.panel {
+  width: min(520px, calc(100vw - 8px));
+  height: min(650px, calc(100dvh - 8px));
+  min-height: min(440px, calc(100dvh - 8px));
+  border: 1px solid #d5dff0;
+  border-radius: 36px;
+  background: #edf2fc;
+  box-shadow: 0 18px 45px rgb(33 59 109 / 22%);
+}
+.header {
+  min-height: 99px;
+  padding: 20px 22px;
+  gap: 12px;
+  border-bottom: 1px solid #dce4f3;
+  color: #2255df;
+  background: #f8faff;
+}
+.header::after { content: none; }
+.headerIdentity { padding-left: 70px; }
+.headerIdentity::before {
+  content: "PB";
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(145deg, #3369f5, #1d4ed8);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+.header strong { color: #2052db; font-size: 20px; font-weight: 700; letter-spacing: -.025em; }
+.header span { color: #7093dc; font-size: 14px; opacity: 1; }
+.header em { font-style: normal; }
+.header span::before { width: 10px; height: 10px; background: #55ddc8; box-shadow: 0 0 0 5px rgb(85 221 200 / 20%); }
+.headerActions { position: relative; z-index: 1; display: flex !important; flex-direction: row !important; align-items: center; gap: 12px !important; flex: 0 0 auto; padding: 0 !important; }
+.headerActions::before { content: none; }
+.headerActions button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 12px; padding: 0; color: #2354e3; background: transparent; cursor: pointer; }
+.headerActions button:hover:not(:disabled) { background: #e9eefd; }
+.headerActions button:disabled { opacity: .45; cursor: not-allowed; }
+.header[data-support-status="unavailable"] span::before { background: #a6b5cd; box-shadow: 0 0 0 5px rgb(166 181 205 / 20%); }
+.header[data-support-status="connecting"] span::before { background: #eebc69; box-shadow: 0 0 0 5px rgb(238 188 105 / 20%); }
+.welcome { display: none; }
+.emptyHero {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 24px 16px;
+  text-align: center;
+  color: #2254df;
+}
+.datePill { display: block; width: fit-content; padding: 6px 15px; border-radius: 999px; color: #6d90d7; background: #dce4f3; font-size: 14px; line-height: 20px; }
+.heroOrb { display: block; width: 76px; height: 76px; flex: 0 0 76px; margin-top: 29px; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #fff 0%, #f5f6f8 34%, #d8dce3 67%, #aeb6c2 100%); box-shadow: 0 14px 25px rgb(71 88 116 / 20%), inset -8px -10px 16px rgb(105 115 131 / 13%); }
+.emptyHero h2 { max-width: 440px; margin: 21px 0 0; color: #2054df; font-size: 26px; line-height: 1.3; font-weight: 700; letter-spacing: -.035em; }
+.talkButton { min-height: 51px; margin-top: 30px; border: 0; border-radius: 999px; padding: 0 22px; color: #fff; background: linear-gradient(135deg, #3269f4, #2052dc); box-shadow: none; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; }
+.talkButton:hover:not(:disabled) { background: #1747ca; }
+.talkButton:disabled { opacity: .55; cursor: not-allowed; }
+.messages { background: #edf2fc; padding: 25px 20px 18px; }
+.messages > .datePill { margin: 0 auto 20px; }
+.composer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-height: 72px;
+  margin: 0 20px;
+  padding: 8px 8px 8px 19px;
+  gap: 9px;
+  border: 1px solid #d8e1f1;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 10px 22px rgb(46 70 118 / 13%);
+}
+.attachmentIcon { flex: 0 0 24px; color: #5f8ce6; }
+.composer textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 100px;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 8px;
+  color: #2454d8;
+  background: transparent;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  box-shadow: none;
+}
+.composer textarea::placeholder { color: #7394da; }
+.composer textarea:focus { border: 0; outline: none; box-shadow: none; }
+.composer .voiceRecorder { flex: 0 0 auto; min-width: 0; }
+.composer .voiceButton { width: 38px; min-width: 38px; height: 44px; flex: 0 0 38px; border: 0; border-radius: 12px; padding: 0; color: #5f8ce6; background: transparent; box-shadow: none; }
+.composer .voiceButton:hover:not(:disabled) { color: #2254df; background: #eef3fe; }
+.composer > button[type="submit"] { width: 52px; min-width: 52px; height: 52px; flex: 0 0 52px; border: 0; border-radius: 50%; color: #5b82dc; background: #e7ebf4; box-shadow: none; }
+.composer > button[type="submit"]:not(:disabled) { color: #fff; background: #285ce6; }
+.composer > button[type="submit"]:hover:not(:disabled) { background: #174ad3; }
+.composer:has(.voiceRecorderActive) { flex-wrap: wrap; }
+.composer:has(.voiceRecorderActive) .attachmentIcon,
+.composer:has(.voiceRecorderActive) textarea,
+.composer:has(.voiceRecorderActive) > button[type="submit"] { display: none; }
+.composer .voiceRecorderActive { width: 100%; flex: 1 1 100%; justify-content: center; }
+.footer { flex: 0 0 auto; padding: 11px 12px 15px; color: #7193da; background: #edf2fc; text-align: center; font-size: 13px; line-height: 18px; }
+.prechat { background: #edf2fc; }
+.prechat label { color: #2054df; }
+.prechat textarea { border-color: #d8e1f1; border-radius: 18px; background: #fff; }
+.prechat button { min-width: 140px; width: fit-content; border-radius: 999px; background: #285ce6; }
+@media (max-width: 560px) {
+  .root { right: 4px; left: auto; }
+  .root.left { left: 4px; right: auto; }
+  .panel { width: calc(100vw - 8px); height: min(650px, calc(100dvh - 8px)); min-height: min(440px, calc(100dvh - 8px)); border-radius: 30px; }
+  .header { min-height: 88px; padding: 16px 18px; }
+  .headerIdentity { padding-left: 60px; }
+  .headerIdentity::before { width: 50px; height: 50px; border-radius: 14px; font-size: 17px; }
+  .header strong { font-size: 18px; }
+  .header span { font-size: 12px; }
+  .headerActions { gap: 2px !important; }
+  .headerActions button { width: 35px; height: 35px; }
+  .composer { margin: 0 14px; padding-left: 13px; gap: 5px; }
+  .emptyHero h2 { font-size: 23px; }
+}
+@media (max-width: 380px) {
+  .header strong { font-size: 16px; }
+  .header span { max-width: 175px; }
+  .composer textarea { font-size: 14px !important; }
+  .composer > button[type="submit"] { width: 45px; min-width: 45px; height: 45px; flex-basis: 45px; }
+}

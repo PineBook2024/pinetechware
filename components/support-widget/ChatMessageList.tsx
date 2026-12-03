@@ -5,10 +5,15 @@ import type { SupportApi } from "@/lib/support/api";
 import { VoiceMessagePlayer } from "./VoiceMessagePlayer";
 import styles from "./SupportWidget.module.css";
 
-export function ChatMessageList({ messages, typing, onRetry, api = null, sessionUuid = null, chatUuid = null }: { messages: DisplayMessage[]; typing: boolean; onRetry: (messageId: number) => void; api?: SupportApi | null; sessionUuid?: string | null; chatUuid?: string | null }) {
+export function ChatMessageList({ messages, typing, onRetry, api = null, sessionUuid = null, chatUuid = null, welcomeMessage = "Hi, how can I help today?", onTalkToAgent = async () => false, sessionReady = false }: { messages: DisplayMessage[]; typing: boolean; onRetry: (messageId: number) => void; api?: SupportApi | null; sessionUuid?: string | null; chatUuid?: string | null; welcomeMessage?: string; onTalkToAgent?: () => Promise<boolean>; sessionReady?: boolean }) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages, typing]);
-  if (!messages.length) return <div className={styles.empty}>Send a message to begin your conversation.</div>;
+  if (!messages.length) return <div className={styles.emptyHero}>
+    <span className={styles.datePill}>Today</span>
+    <span className={styles.heroOrb} aria-hidden="true" />
+    <h2>{welcomeMessage}</h2>
+    <button type="button" className={styles.talkButton} disabled={!sessionReady} onClick={() => void onTalkToAgent()}>Talk to an agent</button>
+  </div>;
   return (
     <div
       className={styles.messages}
@@ -22,6 +27,7 @@ export function ChatMessageList({ messages, typing, onRetry, api = null, session
         });
       }}
     >
+      <span className={styles.datePill}>Today</span>
       {messages.map((message) => {
         const isVisitor = message.sender_type === "visitor";
         return (
