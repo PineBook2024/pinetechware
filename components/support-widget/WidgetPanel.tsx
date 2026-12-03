@@ -1,5 +1,5 @@
 import React from "react";
-import { Minus, X } from "lucide-react";
+import { Minus } from "lucide-react";
 import type { DisplayMessage } from "@/hooks/useWidgetChat";
 import type { SupportApi } from "@/lib/support/api";
 import type { CallQualityLevel, IncomingCall, VisitorCallPhase, WidgetConfig } from "@/lib/support/types";
@@ -66,7 +66,6 @@ export function WidgetPanel(props: Props) {
         <div className={styles.headerIdentity}><strong>{agentName || siteName}</strong><span>{agentName ? `${siteName} · ${connectionLabel}` : botHandled && sessionReady && connected && !incomingCall ? <>Online · <em>AI assistant</em></> : connectionLabel}</span></div>
         <div className={styles.headerActions}>
           <button type="button" onClick={onClose} disabled={Boolean(incomingCall)} aria-label="Minimize support chat"><Minus size={20} /></button>
-          <button type="button" onClick={onClose} disabled={Boolean(incomingCall)} aria-label="Dismiss support panel"><X size={20} /></button>
         </div>
       </header>
       {incomingCall && <IncomingCallDialog call={incomingCall} busy={callBusy} phase={callPhase} error={callError} muted={callMuted} playbackBlocked={callPlaybackBlocked} quality={callQuality} speakerDevices={speakerDevices} selectedSpeakerId={selectedSpeakerId} onAccept={onAcceptCall} onReject={onRejectCall} onEnd={onEndCall} onToggleMute={onToggleCallMute} onResumeAudio={onResumeCallAudio} onSelectSpeaker={onSelectSpeaker} bindRemoteAudio={bindRemoteAudio} />}

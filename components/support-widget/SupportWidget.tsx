@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
 import { createSupportApi, SupportApiError } from "@/lib/support/api";
 import { supportConfigResult } from "@/lib/support/config";
 import type { ChatMessage, ChatSummary, IncomingCall, WidgetConfig } from "@/lib/support/types";
@@ -121,9 +120,6 @@ function WidgetContent() {
         {open && <section className={styles.panel} aria-label="Customer support">
           <header className={styles.header} data-support-status="connecting">
             <div className={styles.headerIdentity}><strong>Support</strong><span>Connecting…</span></div>
-            <div className={styles.headerActions}>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Dismiss support panel"><X size={20} /></button>
-            </div>
           </header>
           <div className={styles.empty} role="status">
             {configError ? <><span>{configError}</span><button type="button" onClick={retryStartup}>Retry connection</button></> : "Connecting to support…"}

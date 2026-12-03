@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Bot, UserRound } from "lucide-react";
 import type { DisplayMessage } from "@/hooks/useWidgetChat";
 import type { SupportApi } from "@/lib/support/api";
@@ -6,8 +6,21 @@ import { VoiceMessagePlayer } from "./VoiceMessagePlayer";
 import styles from "./SupportWidget.module.css";
 
 export function ChatMessageList({ messages, typing, onRetry, api = null, sessionUuid = null, chatUuid = null, welcomeMessage = "Hi, how can I help today?", onTalkToAgent = async () => false, sessionReady = false }: { messages: DisplayMessage[]; typing: boolean; onRetry: (messageId: number) => void; api?: SupportApi | null; sessionUuid?: string | null; chatUuid?: string | null; welcomeMessage?: string; onTalkToAgent?: () => Promise<boolean>; sessionReady?: boolean }) {
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages, typing]);
+  const list = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true);
+  const renderedList = useRef(false);
+  const previousChatUuid = useRef(chatUuid);
+  useLayoutEffect(() => {
+    if (previousChatUuid.current !== chatUuid || !messages.length) {
+      stickToBottom.current = true;
+      renderedList.current = false;
+      previousChatUuid.current = chatUuid;
+    }
+    const element = list.current;
+    if (!element) return;
+    if (!renderedList.current || stickToBottom.current) element.scrollTop = element.scrollHeight;
+    renderedList.current = true;
+  }, [chatUuid, messages, typing]);
   if (!messages.length) return <div className={styles.emptyHero}>
     <span className={styles.datePill}>Today</span>
     <span className={styles.heroOrb} aria-hidden="true" />
@@ -16,9 +29,14 @@ export function ChatMessageList({ messages, typing, onRetry, api = null, session
   </div>;
   return (
     <div
+      ref={list}
       className={styles.messages}
       aria-live="polite"
       aria-relevant="additions"
+      onScroll={(event) => {
+        const element = event.currentTarget;
+        stickToBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight <= 48;
+      }}
       onPlayCapture={(event) => {
         const playingAudio = event.target;
         if (!(playingAudio instanceof HTMLAudioElement)) return;
@@ -53,7 +71,6 @@ export function ChatMessageList({ messages, typing, onRetry, api = null, session
           <div className={styles.typing} aria-label="Support is typing"><i /><i /><i /></div>
         </div>
       )}
-      <div ref={end} />
     </div>
   );
 }
