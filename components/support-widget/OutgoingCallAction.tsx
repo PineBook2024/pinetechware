@@ -10,6 +10,7 @@ export function OutgoingCallAction({ recordingEnabled, busy, error, onStart }: {
 }) {
   const [consent, setConsent] = useState(false);
   return <div className={styles.outgoingAction}>
+    {/* Temporarily disabled
     {recordingEnabled && <label className={styles.outgoingConsent}>
       <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
       I agree to this call being recorded for transcription and support quality.
@@ -17,6 +18,7 @@ export function OutgoingCallAction({ recordingEnabled, busy, error, onStart }: {
     <button type="button" onClick={() => onStart(consent)} disabled={busy || (recordingEnabled && !consent)}>
       <Phone size={16} aria-hidden="true" />{busy ? "Preparing call…" : "Call an agent"}
     </button>
+    */}
     {error && <p role="alert">{error}</p>}
   </div>;
 }
