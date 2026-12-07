@@ -25,6 +25,21 @@ export function createSupportApi(config: SupportEnvironment) {
     if (!response.ok) throw new SupportApiError(response.status, "Voice message could not be loaded.");
     return response.blob();
   }
+  async function requestFile(path: string, sessionUuid: string): Promise<{ blob: Blob; filename: string | null }> {
+    const response = await fetch(`${config.apiUrl}${path}`, {
+      headers: {
+        Accept: "application/octet-stream",
+        "X-Widget-Key": config.widgetKey,
+        "X-Visitor-Session": sessionUuid,
+      },
+    });
+    if (!response.ok) throw new SupportApiError(response.status, "The file could not be loaded.");
+    const disposition = response.headers.get("Content-Disposition");
+    const encodedFilename = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+    const plainFilename = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
+    const filename = encodedFilename ? decodeURIComponent(encodedFilename) : plainFilename ?? null;
+    return { blob: await response.blob(), filename };
+  }
 
   async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const { body, retries = 2, timeoutMs, headers, signal: callerSignal, ...init } = options;
@@ -78,4 +93,5 @@ function delay(milliseconds: number, signal?: AbortSignal | null): Promise<void>
 export type SupportApi = {
   request: <T>(path: string, options?: RequestOptions) => Promise<T>;
   requestAudio?: (path: string, sessionUuid: string) => Promise<Blob>;
+  requestFile?: (path: string, sessionUuid: string) => Promise<{ blob: Blob; filename: string | null }>;
 };

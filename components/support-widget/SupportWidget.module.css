@@ -178,6 +178,12 @@
 .visitor .messageMeta { color: rgb(255 255 255 / 72%); opacity: 1; text-align: right; }
 .support { color: #273244; border: 1px solid color-mix(in srgb, var(--support-theme), #fff 84%); border-radius: 17px 17px 17px 5px; background: color-mix(in srgb, var(--support-theme), #fff 90%); }
 .support::after { content: ""; position: absolute; left: -7px; bottom: -1px; width: 14px; height: 14px; background: color-mix(in srgb, var(--support-theme), #fff 90%); clip-path: polygon(100% 0, 0 100%, 100% 78%); }
+.fileMessage p { margin: 0 0 8px; }
+.fileActions { display: flex; gap: 6px; }
+.fileActions button { min-height: 30px; border: 1px solid currentColor; border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600; }
+.fileActions button:disabled { opacity: .55; cursor: wait; }
+.visitor .fileActions button { color: #fff; background: rgb(255 255 255 / 14%); }
+.support .fileActions button { color: var(--support-theme); background: #fff; }
 .support .messageMeta { color: color-mix(in srgb, var(--support-theme), #475467 48%); opacity: 1; }
 .typing { position: relative; width: fit-content; min-height: 34px; display: flex; align-items: center; gap: 5px; padding: 9px 14px; border: 1px solid color-mix(in srgb, var(--support-theme), #fff 84%); border-radius: 15px 15px 15px 5px; background: color-mix(in srgb, var(--support-theme), #fff 90%); box-shadow: 0 3px 10px rgb(15 23 42 / 5%); }
 .typing::after { content: ""; position: absolute; left: -7px; bottom: -1px; width: 14px; height: 14px; background: color-mix(in srgb, var(--support-theme), #fff 90%); clip-path: polygon(100% 0, 0 100%, 100% 78%); }
