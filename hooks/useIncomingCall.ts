@@ -36,6 +36,7 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
   const phaseRef = useRef<VisitorCallPhase>("ringing");
   const peerRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+  const preparedMicrophoneRef = useRef<MediaStream | null>(null);
   const remoteStreamRef = useRef<MediaStream | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
   const activeCallUuidRef = useRef<string | null>(null);
@@ -76,6 +77,8 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
     }
     peerRef.current = null;
     localStreamRef.current?.getTracks().forEach((track) => track.stop());
+    preparedMicrophoneRef.current?.getTracks().forEach((track) => track.stop());
+    preparedMicrophoneRef.current = null;
     remoteStreamRef.current?.getTracks().forEach((track) => track.stop());
     localStreamRef.current = null;
     remoteStreamRef.current = null;
@@ -139,7 +142,15 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
       return;
     }
     if (call?.status === "ringing") receiveIncomingCall(call);
-    else if (!call && incomingCallRef.current && phaseRef.current === "ringing" && !callActionRef.current) receiveIncomingCall(null);
+    else if (!call && incomingCallRef.current?.direction !== "visitor_to_agent" && incomingCallRef.current && phaseRef.current === "ringing" && !callActionRef.current) receiveIncomingCall(null);
+    if (!incomingCallRef.current) {
+      try {
+        const outgoing = await api.request<IncomingCall | null>(`/api/calls/outgoing?session_uuid=${encodeURIComponent(sessionUuid)}`, { retries: 0 });
+        if (outgoing && ["ringing", "active"].includes(outgoing.status ?? "")) {
+          receiveIncomingCall({ ...outgoing, timeout_seconds: 45 });
+        }
+      } catch { /* An incoming call can still arrive through Reverb. */ }
+    }
   }, [api, enabled, receiveIncomingCall, sessionUuid]);
 
   useEffect(() => { void refresh(); }, [refresh]);
@@ -412,7 +423,7 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
       if (typeof RTCPeerConnection === "undefined") throw new Error("webrtc-unavailable");
       if (window.isSecureContext === false) throw new Error("insecure-context");
       if (!navigator.mediaDevices?.getUserMedia) throw new Error("media-unavailable");
-      return getMicrophone();
+      return preparedMicrophoneRef.current ?? getMicrophone();
     })().then(
       (stream) => ({ stream, error: null as unknown }),
       (error: unknown) => ({ stream: null, error }),
@@ -420,13 +431,13 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
     let failureStage: "accept" | "microphone" | "peer_setup" | "signaling" = "accept";
     const acceptStartedAt = performance.now();
     try {
-      const acceptPath = `/api/calls/${encodeURIComponent(incomingCall.call_uuid)}/accept`;
-      const acceptOptions = {
-        method: "POST",
-        body: { session_uuid: sessionUuid, recording_consent: recordingConsent },
-        retries: 0,
-        timeoutMs: CALL_ACCEPT_TIMEOUT_MS,
-      } as const;
+      const outbound = incomingCall.direction === "visitor_to_agent";
+      const acceptPath = outbound
+        ? `/api/calls/${encodeURIComponent(incomingCall.call_uuid)}/media?session_uuid=${encodeURIComponent(sessionUuid)}`
+        : `/api/calls/${encodeURIComponent(incomingCall.call_uuid)}/accept`;
+      const acceptOptions = outbound
+        ? { retries: 0, timeoutMs: CALL_ACCEPT_TIMEOUT_MS }
+        : { method: "POST", body: { session_uuid: sessionUuid, recording_consent: recordingConsent }, retries: 0, timeoutMs: CALL_ACCEPT_TIMEOUT_MS };
       // The backend endpoint is idempotent. If the first response is lost while
       // the browser's realtime connection transitions, recover the already
       // accepted room instead of waiting for the 45-second ringing timeout.
@@ -447,6 +458,7 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
       if (microphone.error) throw microphone.error;
       const localStream = microphone.stream;
       localStreamRef.current = localStream;
+      preparedMicrophoneRef.current = null;
       const localAudioTrack = localStream.getAudioTracks()[0];
       if (accepted.audio_profile && localAudioTrack && typeof localAudioTrack.applyConstraints === "function") {
         await localAudioTrack.applyConstraints(buildAudioConstraints(accepted.audio_profile) as MediaTrackConstraints).catch(() => undefined);
@@ -616,6 +628,56 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
     }
   }, [api, applySignal, busy, cleanupMedia, flushLocalCandidates, incomingCall, sendEvent, sendSignal, sessionUuid]);
 
+  const startOutgoingCall = useCallback(async (recordingConsent: boolean) => {
+    if (!api || !sessionUuid || !enabled || incomingCallRef.current || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      // A click grants microphone permission before the agent answers.
+      const stream = await getMicrophone();
+      preparedMicrophoneRef.current = stream;
+      const requested = await api.request<IncomingCall>("/api/calls/request", {
+        method: "POST",
+        body: { session_uuid: sessionUuid, timeout_seconds: 45, recording_consent: recordingConsent },
+        retries: 0,
+        timeoutMs: CALL_ACCEPT_TIMEOUT_MS,
+      });
+      receiveIncomingCall({ ...requested, direction: "visitor_to_agent", timeout_seconds: 45 });
+    } catch (cause) {
+      preparedMicrophoneRef.current?.getTracks().forEach((track) => track.stop());
+      preparedMicrophoneRef.current = null;
+      setError(cause instanceof Error ? cause.message : "Could not start a call.");
+    } finally {
+      setBusy(false);
+    }
+  }, [api, busy, enabled, receiveIncomingCall, sessionUuid]);
+
+  useEffect(() => {
+    if (!api || !sessionUuid || incomingCall?.direction !== "visitor_to_agent" || phase !== "ringing") return;
+    let cancelled = false;
+    let checking = false;
+    const check = async () => {
+      if (checking || cancelled) return;
+      checking = true;
+      try {
+        const state = await api.request<IncomingCall | null>(`/api/calls/outgoing?session_uuid=${encodeURIComponent(sessionUuid)}`, { retries: 0 });
+        if (cancelled || state?.call_uuid !== incomingCall.call_uuid) return;
+        if (state.status === "active") {
+          if (preparedMicrophoneRef.current) void accept(Boolean(incomingCall.recording_requested), true);
+          else setPhase("accepted");
+        }
+        else if (["rejected", "missed", "ended", "failed"].includes(state.status ?? "")) {
+          receiveIncomingCall(null);
+          setError(state.status === "rejected" ? "The agent declined the call." : "The agent did not answer. Please try again.");
+        }
+      } catch { /* Keep waiting for the next poll. */ }
+      finally { checking = false; }
+    };
+    void check();
+    const timer = window.setInterval(() => void check(), 1_000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [accept, api, incomingCall, phase, receiveIncomingCall, sessionUuid]);
+
   const end = useCallback(async () => {
     const callUuid = activeCallUuidRef.current ?? incomingCall?.call_uuid;
     if (!api || !sessionUuid || !callUuid || busy) return;
@@ -700,7 +762,7 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
     return () => { disposedRef.current = true; cleanupMedia(); };
   }, [cleanupMedia]);
 
-  return { incomingCall, receiveIncomingCall, busy, phase, error, muted, playbackBlocked, quality, speakerDevices, selectedSpeakerId, selectSpeaker, accept, reject, end, toggleMute, resumeRemoteAudio, bindRemoteAudio, handleSignal: receiveSignal, refresh };
+  return { incomingCall, receiveIncomingCall, busy, phase, error, muted, playbackBlocked, quality, speakerDevices, selectedSpeakerId, selectSpeaker, accept, reject, end, startOutgoingCall, toggleMute, resumeRemoteAudio, bindRemoteAudio, handleSignal: receiveSignal, refresh };
 }
 
 function connectionFailureMessage(

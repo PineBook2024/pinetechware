@@ -96,15 +96,13 @@ export default function SeoHead({ title, description, keywords, canonical }) {
     const mappedPath = aliases[currentPath] || currentPath;
     const pageSeo = seoByPath[mappedPath];
 
-    //  Title 
     if (title) document.title = title;
 
-    //  Meta description 
+    
     upsertMeta("description", description);
     upsertMeta("keywords", keywords || pageSeo?.keywords);
     upsertCanonical(canonical || (pageSeo?.canonicalPath ? `${SITE_URL}${pageSeo.canonicalPath === "/" ? "/" : pageSeo.canonicalPath}` : undefined));
 
-    //  Favicon
     const existingFavicon = document.querySelector("link[rel='icon']");
     const faviconUrl = "/images/favicon.jpg"; 
 

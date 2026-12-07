@@ -7,6 +7,7 @@ export interface WidgetConfig {
   position?: WidgetPosition | null;
   welcome_message?: string | null;
   call_enabled: boolean;
+  recording_enabled?: boolean;
   chat_enabled: boolean;
   pre_chat_form_enabled?: boolean;
   offline_message_enabled?: boolean;
@@ -67,7 +68,7 @@ export interface CallSignalEvent {
   payload: Record<string, unknown>;
 }
 
-export type VisitorCallPhase = "ringing" | "accepting" | "connecting" | "connected" | "reconnecting" | "ending" | "ended" | "rejected" | "error";
+export type VisitorCallPhase = "ringing" | "accepted" | "accepting" | "connecting" | "connected" | "reconnecting" | "ending" | "ended" | "rejected" | "error";
 
 export type CallQualityLevel = "good" | "fair" | "poor" | "unknown";
 

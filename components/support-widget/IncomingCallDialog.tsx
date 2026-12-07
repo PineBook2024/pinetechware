@@ -26,6 +26,7 @@ export function IncomingCallDialog({ call, busy, phase, error, muted, playbackBl
   const [seconds, setSeconds] = useState(call.timeout_seconds ?? 30);
   const [duration, setDuration] = useState(0);
   const isRinging = phase === "ringing";
+  const isOutgoing = call.direction === "visitor_to_agent";
   const department = typeof call.department === "string" ? call.department : call.department?.name;
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function IncomingCallDialog({ call, busy, phase, error, muted, playbackBl
 
   useEffect(() => { if (isRinging && seconds === 0) onReject(); }, [isRinging, onReject, seconds]);
 
-  useEffect(() => isRinging ? startRingtone() : undefined, [isRinging, call.call_uuid]);
+  useEffect(() => isRinging && !isOutgoing ? startRingtone() : undefined, [isRinging, isOutgoing, call.call_uuid]);
 
   useEffect(() => {
     if (phase !== "connected") { setDuration(0); return; }
@@ -53,27 +54,29 @@ export function IncomingCallDialog({ call, busy, phase, error, muted, playbackBl
     {isRinging ? (
     <div className={styles.callOverlay}>
       <div className={`${styles.call} ${styles.ringingCall}`} role="dialog" aria-modal="true" aria-labelledby="support-call-title">
-        <button type="button" className={styles.callClose} onClick={onReject} disabled={busy} aria-label="Decline incoming call"><X aria-hidden="true" /></button>
+        <button type="button" className={styles.callClose} onClick={onReject} disabled={busy} aria-label={isOutgoing ? "Cancel call" : "Decline incoming call"}><X aria-hidden="true" /></button>
         <div className={`${styles.callIconWrap} ${styles.ringingIcon}`}><Phone aria-hidden="true" /></div>
-        <span className={styles.callEyebrow}>Incoming call</span>
-        <h3 id="support-call-title">Call ringing</h3>
-        <p>{call.agent_name || "A support agent"} is calling{department ? ` from ${department}` : ""}. Accept to start the call.</p>
+        <span className={styles.callEyebrow}>{isOutgoing ? "Outgoing call" : "Incoming call"}</span>
+        <h3 id="support-call-title">{isOutgoing ? "Calling an agent" : "Call ringing"}</h3>
+        <p>{isOutgoing ? `Waiting for ${call.agent_name || "an agent"} to answer.` : `${call.agent_name || "A support agent"} is calling${department ? ` from ${department}` : ""}. Accept to start the call.`}</p>
         <span className={styles.callTimer}>00:{String(seconds).padStart(2, "0")} remaining</span>
-        {call.recording_requested && (
+        {call.recording_requested && !isOutgoing && (
           <p className={styles.consent} role="note">
             This call will be recorded for transcription and support quality. By accepting, you consent to the recording.
           </p>
         )}
         {error && <div className={styles.callError} role="alert">{error}</div>}
         <div className={`${styles.callActions} ${styles.ringingActions}`}>
-          <button type="button" onClick={onReject} disabled={busy} className={styles.reject} aria-label="Decline call">
+          <button type="button" onClick={onReject} disabled={busy} className={styles.reject} aria-label={isOutgoing ? "Cancel call" : "Decline call"}>
             <span className={styles.callActionIcon}><PhoneOff aria-hidden="true" /></span>
-            <span className={styles.callActionLabel}>Decline</span>
+            <span className={styles.callActionLabel}>{isOutgoing ? "Cancel" : "Decline"}</span>
           </button>
+          {!isOutgoing && (
           <button type="button" onClick={() => onAccept(Boolean(call.recording_requested))} disabled={busy || seconds === 0} className={styles.accept} aria-label={call.recording_requested ? "Accept recorded call" : "Accept call"}>
             <span className={styles.callActionIcon}><Phone aria-hidden="true" /></span>
             <span className={styles.callActionLabel}>Accept</span>
           </button>
+          )}
         </div>
       </div>
     </div>
@@ -96,7 +99,12 @@ export function IncomingCallDialog({ call, busy, phase, error, muted, playbackBl
       {!isRinging && speakerDevices.length > 0 && supportsSpeakerSelection() && (
         <label className={styles.speaker}>Speaker<select value={selectedSpeakerId} onChange={(event) => onSelectSpeaker(event.target.value)}><option value="">System default</option>{speakerDevices.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || `Speaker ${index + 1}`}</option>)}</select></label>
       )}
-      {isRinging ? (
+      {isOutgoing && phase === "accepted" ? (
+        <div className={styles.callActions}>
+          <button type="button" onClick={() => onAccept(Boolean(call.recording_requested))} disabled={busy} className={styles.accept}><Phone size={17} /> Join call</button>
+          <button type="button" onClick={onEnd} disabled={busy} className={styles.reject}><PhoneOff size={17} /> End call</button>
+        </div>
+      ) : isRinging ? (
         <div className={styles.callActions}>
           <button type="button" onClick={() => onAccept(Boolean(call.recording_requested))} disabled={busy || seconds === 0} className={styles.accept}><Phone size={17} />{call.recording_requested ? "Accept recorded call" : "Accept"}</button>
           <button type="button" onClick={onReject} disabled={busy} className={styles.reject}><PhoneOff size={17} /> Decline</button>

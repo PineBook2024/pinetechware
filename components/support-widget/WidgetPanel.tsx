@@ -6,6 +6,7 @@ import type { CallQualityLevel, IncomingCall, VisitorCallPhase, WidgetConfig } f
 import { ChatComposer } from "./ChatComposer";
 import { ChatMessageList } from "./ChatMessageList";
 import { IncomingCallDialog } from "./IncomingCallDialog";
+import { OutgoingCallAction } from "./OutgoingCallAction";
 import { PreChatForm } from "./PreChatForm";
 import styles from "./SupportWidget.module.css";
 
@@ -39,6 +40,7 @@ interface Props {
   onRetryMessage: (messageId: number) => void;
   onTyping: (typing: boolean) => void;
   onRejectCall: () => void;
+  onStartCall: (recordingConsent: boolean) => void;
   onAcceptCall: (recordingConsent: boolean) => void;
   onEndCall: () => void;
   onToggleCallMute: () => void;
@@ -48,7 +50,7 @@ interface Props {
 }
 
 export function WidgetPanel(props: Props) {
-  const { api, sessionUuid, chatUuid, config, assignedAgentName, assignedAgentStatus, botHandled, messages, hasChat, sessionReady, connected, sending, error, typing, incomingCall, callBusy, callPhase, callError, callMuted, callPlaybackBlocked, callQuality, speakerDevices, selectedSpeakerId, onClose, onSend, onSendVoice, onRetryMessage, onTyping, onRejectCall, onAcceptCall, onEndCall, onToggleCallMute, onResumeCallAudio, onSelectSpeaker, bindRemoteAudio } = props;
+  const { api, sessionUuid, chatUuid, config, assignedAgentName, assignedAgentStatus, botHandled, messages, hasChat, sessionReady, connected, sending, error, typing, incomingCall, callBusy, callPhase, callError, callMuted, callPlaybackBlocked, callQuality, speakerDevices, selectedSpeakerId, onClose, onSend, onSendVoice, onRetryMessage, onTyping, onRejectCall, onStartCall, onAcceptCall, onEndCall, onToggleCallMute, onResumeCallAudio, onSelectSpeaker, bindRemoteAudio } = props;
   const agentName = (incomingCall?.agent_name || (!botHandled && assignedAgentStatus === "online" ? assignedAgentName : "") || "").trim();
   const siteName = config.site_name || "Support";
   const supportLabel = incomingCall ? (callPhase === "connected" ? "In a call" : "Incoming call")
@@ -69,6 +71,7 @@ export function WidgetPanel(props: Props) {
         </div>
       </header>
       {incomingCall && <IncomingCallDialog call={incomingCall} busy={callBusy} phase={callPhase} error={callError} muted={callMuted} playbackBlocked={callPlaybackBlocked} quality={callQuality} speakerDevices={speakerDevices} selectedSpeakerId={selectedSpeakerId} onAccept={onAcceptCall} onReject={onRejectCall} onEnd={onEndCall} onToggleMute={onToggleCallMute} onResumeAudio={onResumeCallAudio} onSelectSpeaker={onSelectSpeaker} bindRemoteAudio={bindRemoteAudio} />}
+      {config.call_enabled && sessionReady && !incomingCall && <OutgoingCallAction recordingEnabled={Boolean(config.recording_enabled)} busy={callBusy} error={callError} onStart={onStartCall} />}
       {config.chat_enabled && (
         <>
           {config.pre_chat_form_enabled && !hasChat && !messages.length
