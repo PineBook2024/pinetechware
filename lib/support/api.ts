@@ -81,7 +81,7 @@ export function createSupportApi(config: SupportEnvironment) {
       callerSignal?.removeEventListener("abort", abortFromCaller);
     }
   }
-  return { request, requestAudio };
+  return { request, requestAudio, requestFile };
 }
 
 function delay(milliseconds: number, signal?: AbortSignal | null): Promise<void> {

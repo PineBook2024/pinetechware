@@ -15,32 +15,25 @@ function AttachmentMessage({ message, api, sessionUuid, chatUuid }: {
   const [loading, setLoading] = useState(false);
 
   const loadFile = async () => {
-    if (!api?.requestFile || !sessionUuid) {
+    if (!api?.requestFile || !sessionUuid || !chatUuid || message.message_id <= 0) {
       setError("This file is not available.");
       return null;
     }
-    const attachmentId = message.attachment_id;
-    const paths = [
-      attachmentId ? `/api/attachments/${encodeURIComponent(String(attachmentId))}/download?session_uuid=${encodeURIComponent(sessionUuid)}${chatUuid ? `&chat_uuid=${encodeURIComponent(chatUuid)}` : ""}` : null,
-      attachmentId && chatUuid ? `/api/chats/${encodeURIComponent(chatUuid)}/attachments/${encodeURIComponent(String(attachmentId))}/download?session_uuid=${encodeURIComponent(sessionUuid)}` : null,
-    ].filter((path): path is string => Boolean(path));
-    let lastError: unknown = null;
-    for (const path of paths) {
-      try {
-        return await api.requestFile(path, sessionUuid);
-      } catch (cause) {
-        lastError = cause;
-      }
-    }
-    throw lastError instanceof Error ? lastError : new Error("The file could not be loaded.");
+    const path = `/api/chats/${encodeURIComponent(chatUuid)}/messages/${encodeURIComponent(String(message.message_id))}/attachment`;
+    return api.requestFile(path, sessionUuid);
   };
 
   const openFile = async (download: boolean) => {
+    const previewWindow = download ? null : window.open("about:blank", "_blank");
+    if (previewWindow) previewWindow.opener = null;
     setLoading(true);
     setError(null);
     try {
       const file = await loadFile();
-      if (!file) return;
+      if (!file) {
+        previewWindow?.close();
+        return;
+      }
       const url = URL.createObjectURL(file.blob);
       const filename = file.filename || message.message || "support-file";
       if (download) {
@@ -51,10 +44,12 @@ function AttachmentMessage({ message, api, sessionUuid, chatUuid }: {
         link.click();
         link.remove();
       } else {
-        window.open(url, "_blank", "noopener,noreferrer");
+        if (previewWindow) previewWindow.location.href = url;
+        else setError("Allow pop-ups to open this file.");
       }
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (cause) {
+      previewWindow?.close();
       setError(cause instanceof Error ? cause.message : "The file could not be loaded.");
     } finally {
       setLoading(false);
