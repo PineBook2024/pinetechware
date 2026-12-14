@@ -40,7 +40,7 @@ interface Props {
   onRetryMessage: (messageId: number) => void;
   onTyping: (typing: boolean) => void;
   onRejectCall: () => void;
-  onStartCall: (recordingConsent: boolean) => void;
+  onStartCall: () => void;
   onAcceptCall: (recordingConsent: boolean) => void;
   onEndCall: () => void;
   onToggleCallMute: () => void;
@@ -71,7 +71,7 @@ export function WidgetPanel(props: Props) {
         </div>
       </header>
       {incomingCall && <IncomingCallDialog call={incomingCall} busy={callBusy} phase={callPhase} error={callError} muted={callMuted} playbackBlocked={callPlaybackBlocked} quality={callQuality} speakerDevices={speakerDevices} selectedSpeakerId={selectedSpeakerId} onAccept={onAcceptCall} onReject={onRejectCall} onEnd={onEndCall} onToggleMute={onToggleCallMute} onResumeAudio={onResumeCallAudio} onSelectSpeaker={onSelectSpeaker} bindRemoteAudio={bindRemoteAudio} />}
-      {config.call_enabled && sessionReady && !incomingCall && <OutgoingCallAction recordingEnabled={Boolean(config.recording_enabled)} busy={callBusy} error={callError} onStart={onStartCall} />}
+      {config.call_enabled && sessionReady && !incomingCall && <OutgoingCallAction busy={callBusy} error={callError} onStart={onStartCall} />}
       {config.chat_enabled && (
         <>
           {config.pre_chat_form_enabled && !hasChat && !messages.length

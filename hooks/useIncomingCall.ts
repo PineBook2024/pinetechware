@@ -628,7 +628,7 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
     }
   }, [api, applySignal, busy, cleanupMedia, flushLocalCandidates, incomingCall, sendEvent, sendSignal, sessionUuid]);
 
-  const startOutgoingCall = useCallback(async (recordingConsent: boolean) => {
+  const startOutgoingCall = useCallback(async () => {
     if (!api || !sessionUuid || !enabled || incomingCallRef.current || busy) return;
     setBusy(true);
     setError(null);
@@ -638,7 +638,7 @@ export function useIncomingCall(api: SupportApi | null, sessionUuid: string | nu
       preparedMicrophoneRef.current = stream;
       const requested = await api.request<IncomingCall>("/api/calls/request", {
         method: "POST",
-        body: { session_uuid: sessionUuid, timeout_seconds: 45, recording_consent: recordingConsent },
+        body: { session_uuid: sessionUuid, timeout_seconds: 45 },
         retries: 0,
         timeoutMs: CALL_ACCEPT_TIMEOUT_MS,
       });
