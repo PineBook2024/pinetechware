@@ -67,11 +67,12 @@ export function WidgetPanel(props: Props) {
       <header className={styles.header} data-support-status={indicator}>
         <div className={styles.headerIdentity}><strong>{agentName || siteName}</strong><span>{agentName ? `${siteName} · ${connectionLabel}` : botHandled && sessionReady && connected && !incomingCall ? <>Online · <em>AI assistant</em></> : connectionLabel}</span></div>
         <div className={styles.headerActions}>
+          {config.call_enabled && sessionReady && !incomingCall && <OutgoingCallAction busy={callBusy} onStart={onStartCall} />}
           <button type="button" onClick={onClose} disabled={Boolean(incomingCall)} aria-label="Minimize support chat"><Minus size={20} /></button>
         </div>
       </header>
       {incomingCall && <IncomingCallDialog call={incomingCall} busy={callBusy} phase={callPhase} error={callError} muted={callMuted} playbackBlocked={callPlaybackBlocked} quality={callQuality} speakerDevices={speakerDevices} selectedSpeakerId={selectedSpeakerId} onAccept={onAcceptCall} onReject={onRejectCall} onEnd={onEndCall} onToggleMute={onToggleCallMute} onResumeAudio={onResumeCallAudio} onSelectSpeaker={onSelectSpeaker} bindRemoteAudio={bindRemoteAudio} />}
-      {config.call_enabled && sessionReady && !incomingCall && <OutgoingCallAction busy={callBusy} error={callError} onStart={onStartCall} />}
+      {!incomingCall && callError && <div className={styles.error} role="alert">{callError}</div>}
       {config.chat_enabled && (
         <>
           {config.pre_chat_form_enabled && !hasChat && !messages.length
